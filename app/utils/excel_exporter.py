@@ -151,3 +151,91 @@ def export_lplpo_to_excel(lplpo_id):
     wb.save(buffer)
     buffer.seek(0)
     return buffer
+
+
+def generate_saldo_awal_template():
+    """
+    Membuat template Excel (.xlsx) untuk impor saldo awal obat beserta No Batch & Expired Date.
+    """
+    from app.models import OBAT_KATEGORI_LIST
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Saldo_Awal"
+
+    font_header = Font(name='Arial', size=10, bold=True, color='FFFFFF')
+    font_data = Font(name='Arial', size=10)
+    fill_header = PatternFill(start_color='059669', end_color='059669', fill_type='solid')
+    thin_border = Border(
+        left=Side(style='thin', color='CBD5E1'),
+        right=Side(style='thin', color='CBD5E1'),
+        top=Side(style='thin', color='CBD5E1'),
+        bottom=Side(style='thin', color='CBD5E1'),
+    )
+
+    headers = [
+        'kode_obat', 'nama_obat', 'bentuk_sediaan', 'satuan', 'kategori',
+        'stok_minimum', 'no_batch', 'expired_date', 'stok_awal',
+        'harga_satuan', 'sumber_dana',
+    ]
+
+    for col_idx, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col_idx, value=header)
+        cell.font = font_header
+        cell.fill = fill_header
+        cell.alignment = Alignment(horizontal='center', vertical='center')
+        cell.border = thin_border
+    ws.row_dimensions[1].height = 24
+
+    examples = [
+        ['OBT-001', 'Paracetamol Tablet 500 mg', 'Tablet', 'Tablet', 'Obat Oral', 200, 'PCM-2027-01', '2028-06-30', 1000, 150, 'APBD'],
+        ['OBT-002', 'Amoxicillin Kaplet 500 mg', 'Tablet', 'Kaplet', 'Obat Oral', 100, 'AMX-2027-01', '2028-03-31', 500, 450, 'DAK'],
+    ]
+
+    for row_idx, row_vals in enumerate(examples, 2):
+        for col_idx, val in enumerate(row_vals, 1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=val)
+            cell.font = font_data
+            cell.border = thin_border
+            if col_idx in (6, 9, 10):
+                cell.alignment = Alignment(horizontal='right', vertical='center')
+            elif col_idx == 8:
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+
+    widths = [14, 30, 16, 12, 22, 14, 16, 15, 12, 14, 15]
+    for col_idx, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = w
+
+    ws_guide = wb.create_sheet(title="Petunjuk")
+    guide_rows = [
+        ['Kolom', 'Wajib', 'Keterangan'],
+        ['kode_obat', 'Ya', 'Kode unik obat (contoh: OBT-001). Jika sudah ada di master, data batch akan ditambahkan ke obat tersebut.'],
+        ['nama_obat', 'Ya', 'Nama lengkap obat dan kekuatan sediaan (contoh: Paracetamol Tablet 500 mg).'],
+        ['bentuk_sediaan', 'Tidak', 'Default: Tablet. Contoh lain: Sirup, Injeksi, Salep, Tetes, Infus, BMHP.'],
+        ['satuan', 'Tidak', 'Default: Tablet. Contoh lain: Kaplet, Botol, Tube, Ampul, Pcs.'],
+        ['kategori', 'Tidak', f"Default: Obat Oral. Pilihan valid: {', '.join(OBAT_KATEGORI_LIST)}."],
+        ['stok_minimum', 'Tidak', 'Batas alert stok kritis (default: 10).'],
+        ['no_batch', 'Tidak*', 'Nomor batch dari kemasan/hasil stok opname (*otomatis dibuat jika stok_awal > 0 dan dikosongkan).'],
+        ['expired_date', 'Tidak*', 'Format YYYY-MM-DD (disarankan), DD-MM-YYYY, atau DD/MM/YYYY.'],
+        ['stok_awal', 'Ya*', 'Jumlah fisik awal tahun (angka bulat >= 0). Tidak dicatat sebagai Penerimaan SBBK sehingga masuk kolom Stok Awal LPLPO.'],
+        ['harga_satuan', 'Tidak', 'Harga satuan obat/batch dalam Rupiah (angka, default: 0).'],
+        ['sumber_dana', 'Tidak', 'Default: APBD (contoh: APBD, DAK, JKN, BLUD).'],
+    ]
+    for r_idx, row_vals in enumerate(guide_rows, 1):
+        for c_idx, val in enumerate(row_vals, 1):
+            cell = ws_guide.cell(row=r_idx, column=c_idx, value=val)
+            cell.border = thin_border
+            if r_idx == 1:
+                cell.font = font_header
+                cell.fill = fill_header
+            else:
+                cell.font = font_data
+                cell.alignment = Alignment(wrap_text=True, vertical='top')
+    ws_guide.column_dimensions['A'].width = 18
+    ws_guide.column_dimensions['B'].width = 10
+    ws_guide.column_dimensions['C'].width = 90
+
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    return buffer

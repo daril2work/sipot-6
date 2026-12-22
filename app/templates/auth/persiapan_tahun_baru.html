@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Persiapan Tahun Baru &amp; Reset Data Uji Coba - SIPOT{% endblock %}
+{% block header_title %}Persiapan Tahun Baru &amp; Reset Data Uji Coba{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+            <h3 class="text-xl font-bold text-slate-100">Checklist Go-Live Operasional</h3>
+            <p class="text-xs text-slate-400">Bersihkan data simulasi dengan backup otomatis, lalu impor saldo awal hasil Stok Opname akhir tahun.</p>
+        </div>
+        <a href="{{ url_for('obat.import_saldo_awal') }}" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-emerald-500/20">
+            📦 Buka Impor Saldo Awal &rarr;
+        </a>
+    </div>
+
+    <!-- Database Counts Overview -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Master Obat</p>
+            <p class="text-lg font-mono font-bold text-emerald-400">{{ counts.obat|number }}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Batch Obat</p>
+            <p class="text-lg font-mono font-bold text-amber-400">{{ counts.batch|number }}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Transaksi Masuk</p>
+            <p class="text-lg font-mono font-bold text-blue-400">{{ counts.masuk|number }}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Transaksi Keluar</p>
+            <p class="text-lg font-mono font-bold text-blue-400">{{ counts.keluar|number }}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <p class="text-[10px] uppercase font-bold text-slate-400">LPLPO / Opname</p>
+            <p class="text-lg font-mono font-bold text-purple-400">{{ counts.lplpo|number }} / {{ counts.opname|number }}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <p class="text-[10px] uppercase font-bold text-slate-400">SDM / Unit / User</p>
+            <p class="text-lg font-mono font-bold text-slate-100">{{ counts.pegawai }} / {{ counts.subunit }} / {{ counts.user }}</p>
+        </div>
+    </div>
+
+    <!-- Safe Warning -->
+    <div class="p-4 rounded-2xl bg-amber-950/40 border border-amber-800/60 text-amber-200 text-xs space-y-1">
+        <p class="font-bold">Catatan Keamanan:</p>
+        <p>Setiap proses reset akan otomatis membuat salinan backup database SQLite di folder <code>backups/</code> sebelum menghapus data. Data <strong>Master Pegawai</strong>, <strong>Sub-Unit/Poli</strong>, dan <strong>Akun User</strong> TIDAK pernah ikut terhapus oleh fitur ini.</p>
+    </div>
+
+    <!-- Two Reset Options -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Option 1: Transaksi & Batch only -->
+        <div class="bg-slate-900 rounded-2xl border border-rose-900/60 p-6 space-y-4">
+            <div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">OPSI 1 — DIREKOMENDASIKAN</span>
+                <h4 class="text-base font-bold text-slate-100 mt-2">Reset Batch &amp; Transaksi (Simpan Master Obat)</h4>
+                <p class="text-xs text-slate-400 mt-1">
+                    Menghapus Batch Obat, Penerimaan, Pengeluaran, Penyesuaian, Stok Opname, Permintaan, dan LPLPO. <strong>Master Obat, Pegawai, Sub-Unit, dan User tetap utuh.</strong>
+                </p>
+            </div>
+            <form method="POST" action="{{ url_for('auth.persiapan_tahun_baru') }}" class="space-y-3 text-xs" onsubmit="return confirm('Backup akan dibuat otomatis lalu seluruh batch & transaksi uji coba akan dihapus. Lanjutkan?')">
+                <input type="hidden" name="mode" value="transaksi_dan_batch">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Password Admin Aktif *</label>
+                    <input type="password" name="admin_password" required autocomplete="current-password" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Ketik <code class="text-amber-300">RESET TRANSAKSI</code> untuk konfirmasi *</label>
+                    <input type="text" name="confirm_phrase" required placeholder="RESET TRANSAKSI" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono focus:outline-none focus:border-rose-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl">
+                    Backup &amp; Reset Batch + Transaksi
+                </button>
+            </form>
+        </div>
+
+        <!-- Option 2: Obat + Transaksi -->
+        <div class="bg-slate-900 rounded-2xl border border-rose-800/80 p-6 space-y-4">
+            <div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">OPSI 2 — MULAI DARI NOL</span>
+                <h4 class="text-base font-bold text-slate-100 mt-2">Reset Master Obat, Batch &amp; Semua Transaksi</h4>
+                <p class="text-xs text-slate-400 mt-1">
+                    Menghapus seluruh Master Obat beserta Batch, Transaksi, Opname, Permintaan, dan LPLPO. Gunakan jika daftar obat 2027 akan diimpor ulang bersih dari Excel. <strong>Pegawai, Sub-Unit, dan User tetap utuh.</strong>
+                </p>
+            </div>
+            <form method="POST" action="{{ url_for('auth.persiapan_tahun_baru') }}" class="space-y-3 text-xs" onsubmit="return confirm('PERINGATAN: Master Obat ikut terhapus setelah backup otomatis dibuat. Yakin lanjutkan?')">
+                <input type="hidden" name="mode" value="obat_dan_transaksi">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Password Admin Aktif *</label>
+                    <input type="password" name="admin_password" required autocomplete="current-password" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Ketik <code class="text-rose-300">RESET OBAT DAN TRANSAKSI</code> untuk konfirmasi *</label>
+                    <input type="text" name="confirm_phrase" required placeholder="RESET OBAT DAN TRANSAKSI" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono focus:outline-none focus:border-rose-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl">
+                    Backup &amp; Reset Obat + Transaksi
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Backup History -->
+    <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800">
+            <h4 class="font-bold text-slate-100 text-sm">Riwayat File Backup Otomatis (<code>backups/</code>)</h4>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                    <tr>
+                        <th class="px-4 py-3">Nama File</th>
+                        <th class="px-4 py-3">Waktu Dibuat</th>
+                        <th class="px-4 py-3 text-right">Ukuran</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 font-mono">
+                    {% if backups %}
+                        {% for b in backups %}
+                        <tr>
+                            <td class="px-4 py-2.5 text-emerald-400">{{ b.name }}</td>
+                            <td class="px-4 py-2.5 text-slate-300">{{ b.modified }}</td>
+                            <td class="px-4 py-2.5 text-right text-slate-400">{{ b.size_kb }} KB</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="px-4 py-6 text-center text-slate-500 font-sans">Belum ada file backup otomatis yang tersimpan.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

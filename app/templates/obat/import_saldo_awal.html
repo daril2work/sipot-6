@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Impor Saldo Awal Batch &amp; ED - SIPOT Puskesmas Kunjang{% endblock %}
+{% block header_title %}Impor Saldo Awal Obat (Batch &amp; Expired Date){% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+            <h3 class="text-xl font-bold text-slate-100">Impor Saldo Awal Stok Opname</h3>
+            <p class="text-xs text-slate-400">Masukkan saldo fisik awal tahun beserta No Batch, ED, dan Harga tanpa tercatat sebagai Penerimaan SBBK di LPLPO.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ url_for('obat.download_template_saldo_awal') }}" class="px-4 py-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold">
+                ⬇ Unduh Template Excel (.xlsx)
+            </a>
+            <a href="{{ url_for('obat.list_obat') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-medium">
+                &larr; Kembali
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 space-y-6 shadow-xl">
+
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-2">
+            <h4 class="font-bold text-emerald-400">Alur Disarankan (Awal Tahun 2027):</h4>
+            <ol class="list-decimal list-inside text-slate-300 space-y-1">
+                <li>Unduh template Excel <code>Template_Saldo_Awal_SIPOT.xlsx</code>.</li>
+                <li>Isi hasil <strong>Stok Opname akhir Desember 2026</strong> lengkap dengan No Batch, Expired Date (<code>YYYY-MM-DD</code>), dan Harga Satuan.</li>
+                <li>Jika masih ada data simulasi, bersihkan dulu melalui menu <strong>Persiapan Tahun Baru</strong> (backup dibuat otomatis).</li>
+                <li>Unggah file <code>.xlsx</code> / <code>.csv</code> / <code>.json</code> di bawah ini. Data akan masuk sebagai <strong>BatchObat</strong> (terhitung sebagai <em>Stok Awal</em> di LPLPO Januari).</li>
+            </ol>
+            <p class="text-[11px] text-slate-400 pt-1">Kategori standar: <code>{{ kategori_list|join(', ') }}</code></p>
+        </div>
+
+        <form action="{{ url_for('obat.import_saldo_awal') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Unggah File Saldo Awal (.xlsx, .csv, atau .json)</label>
+                <input type="file" name="file" accept=".xlsx,.csv,.json" class="block w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/10 file:text-emerald-400 hover:file:bg-emerald-500/20 bg-slate-950 border border-slate-800 rounded-xl p-1.5 cursor-pointer">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Atau Tempel (Paste) Teks CSV / JSON</label>
+                <textarea name="raw_data" rows="7" placeholder="kode_obat;nama_obat;bentuk_sediaan;satuan;kategori;stok_minimum;no_batch;expired_date;stok_awal;harga_satuan;sumber_dana" class="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-all">
+                    📦 Proses Impor Saldo Awal
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

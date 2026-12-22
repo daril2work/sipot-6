@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Manajemen User - SIPOT Puskesmas Kunjang{% endblock %}
+{% block header_title %}Manajemen Akun Pengguna &amp; Hak Akses{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="{ showAddModal: false, showEditModal: false, showResetModal: false, addRole: 'SubUnit', editData: {}, resetData: {} }">
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+            <h3 class="text-xl font-bold text-slate-100">Daftar Akun Pengguna</h3>
+            <p class="text-xs text-slate-400">Kelola akun Admin Farmasi, petugas Sub-Unit/Poli, tautan Telegram Chat ID, dan reset password.</p>
+        </div>
+        <button @click="showAddModal = true" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
+            + Tambah User Baru
+        </button>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800 whitespace-nowrap">
+                    <tr>
+                        <th class="px-4 py-3.5">Username</th>
+                        <th class="px-4 py-3.5">Nama Lengkap</th>
+                        <th class="px-4 py-3.5 text-center">Peran</th>
+                        <th class="px-4 py-3.5">Sub-Unit / Poli</th>
+                        <th class="px-4 py-3.5">Telegram Chat ID</th>
+                        <th class="px-4 py-3.5 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                    {% for u in users %}
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="px-4 py-3 font-mono font-bold text-emerald-400 whitespace-nowrap">
+                            {{ u.username }}
+                            {% if u.id == session.get('user_id') %}
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">Anda</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-slate-100 whitespace-nowrap">{{ u.nama_lengkap or '-' }}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' if u.role == 'Admin' else 'bg-blue-500/20 text-blue-300 border border-blue-500/30' }}">
+                                {{ u.role }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            {% if u.role == 'Admin' %}
+                                <span class="text-slate-400">Gudang Farmasi Utama</span>
+                            {% elif u.subunit %}
+                                <span class="text-slate-200">{{ u.subunit.nama_subunit }}</span>
+                            {% else %}
+                                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">Belum ditautkan</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 font-mono text-slate-400 whitespace-nowrap">{{ u.telegram_chat_id or '-' }}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button type="button"
+                                    data-id="{{ u.id }}"
+                                    data-username="{{ u.username }}"
+                                    data-nama="{{ u.nama_lengkap or '' }}"
+                                    data-role="{{ u.role }}"
+                                    data-subunit-id="{{ u.subunit_id or '' }}"
+                                    data-telegram="{{ u.telegram_chat_id or '' }}"
+                                    @click="editData = { id: $el.dataset.id, username: $el.dataset.username, nama_lengkap: $el.dataset.nama, role: $el.dataset.role, subunit_id: $el.dataset.subunitId, telegram_chat_id: $el.dataset.telegram }; showEditModal = true"
+                                    class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-semibold">Edit</button>
+                                <button type="button"
+                                    data-id="{{ u.id }}"
+                                    data-username="{{ u.username }}"
+                                    @click="resetData = { id: $el.dataset.id, username: $el.dataset.username }; showResetModal = true"
+                                    class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-blue-300 rounded-lg font-semibold">Reset Pass</button>
+                                {% if u.id != session.get('user_id') %}
+                                <form action="{{ url_for('auth.hapus_user', id=u.id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus akun ini secara permanen?')">
+                                    <button type="submit" class="px-2.5 py-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 rounded-lg font-semibold">Hapus</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Tambah User -->
+    <div x-show="showAddModal" x-cloak class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="showAddModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h4 class="font-bold text-slate-100 text-sm">Tambah Akun Pengguna Baru</h4>
+                <button @click="showAddModal = false" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button>
+            </div>
+            <form action="{{ url_for('auth.tambah_user') }}" method="POST" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Username *</label>
+                    <input type="text" name="username" required placeholder="Contoh: poli.umum" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Nama Lengkap</label>
+                    <input type="text" name="nama_lengkap" placeholder="Contoh: Petugas Poli Umum" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Password * (min. 6 karakter)</label>
+                    <input type="password" name="password" required minlength="6" autocomplete="new-password" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Peran *</label>
+                    <select name="role" x-model="addRole" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                        <option value="SubUnit">SubUnit (Petugas Poli / Unit)</option>
+                        <option value="Admin">Admin (Gudang Farmasi Utama)</option>
+                    </select>
+                </div>
+                <div x-show="addRole === 'SubUnit'">
+                    <label class="block font-semibold text-slate-300 mb-1">Tautkan ke Sub-Unit / Poli *</label>
+                    <select name="subunit_id" :required="addRole === 'SubUnit'" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                        <option value="">-- Pilih Sub-Unit --</option>
+                        {% for s in subunits %}
+                        <option value="{{ s.id }}">{{ s.nama_subunit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Telegram Chat ID (Opsional)</label>
+                    <input type="text" name="telegram_chat_id" placeholder="Contoh: 123456789" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+                    <button type="button" @click="showAddModal = false" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-500 text-slate-950 rounded-xl font-bold">Simpan User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit User -->
+    <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="showEditModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h4 class="font-bold text-slate-100 text-sm">Edit Akun: <span class="font-mono text-emerald-400" x-text="editData.username"></span></h4>
+                <button @click="showEditModal = false" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button>
+            </div>
+            <form :action="'{{ url_for('auth.manage_users') }}/' + editData.id + '/edit'" method="POST" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Nama Lengkap</label>
+                    <input type="text" name="nama_lengkap" x-model="editData.nama_lengkap" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Peran *</label>
+                    <select name="role" x-model="editData.role" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                        <option value="SubUnit">SubUnit</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div x-show="editData.role === 'SubUnit'">
+                    <label class="block font-semibold text-slate-300 mb-1">Sub-Unit / Poli *</label>
+                    <select name="subunit_id" x-model="editData.subunit_id" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                        <option value="">-- Pilih Sub-Unit --</option>
+                        {% for s in subunits %}
+                        <option value="{{ s.id }}">{{ s.nama_subunit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Telegram Chat ID</label>
+                    <input type="text" name="telegram_chat_id" x-model="editData.telegram_chat_id" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+                    <button type="button" @click="showEditModal = false" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-500 text-slate-950 rounded-xl font-bold">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Reset Password -->
+    <div x-show="showResetModal" x-cloak class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="showResetModal = false" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h4 class="font-bold text-slate-100 text-sm">Reset Password: <span class="font-mono text-amber-400" x-text="resetData.username"></span></h4>
+                <button @click="showResetModal = false" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button>
+            </div>
+            <form :action="'{{ url_for('auth.manage_users') }}/' + resetData.id + '/reset-password'" method="POST" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Password Baru * (min. 6 karakter)</label>
+                    <input type="password" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Masukkan password baru untuk akun ini..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+                    <button type="button" @click="showResetModal = false" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

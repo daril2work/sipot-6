@@ -18,7 +18,7 @@ def generate_lplpo():
     if request.method == 'POST':
         bulan = int(request.form.get('bulan', date.today().month))
         tahun = int(request.form.get('tahun', date.today().year))
-        nama_puskesmas = request.form.get('nama_puskesmas', 'Puskesmas Sehat Utama').strip()
+        nama_puskesmas = request.form.get('nama_puskesmas', 'Puskesmas Kunjang').strip()
 
         lplpo = generate_lplpo_periode(bulan, tahun, nama_puskesmas)
         flash(f'Dokumen LPLPO Periode {lplpo.nama_bulan} {lplpo.tahun} berhasil diproses.', 'success')

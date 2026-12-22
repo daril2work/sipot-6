@@ -26,7 +26,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex items-center justify-center p-4 antialiased selection:bg-emerald-500 selection:text-slate-950">
 
-    <div class="w-full max-w-md space-y-6" x-data="{ selectedAccount: 'admin' }">
+    <div class="w-full max-w-md space-y-6" x-data="{ showPass: false }">
 
         <!-- Header Brand -->
         <div class="text-center space-y-2">
@@ -34,7 +34,7 @@
                 <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0v-4a2 2 0 012-2h2a2 2 0 012 2v4"/></svg>
             </div>
             <h1 class="text-2xl font-black text-slate-100 tracking-tight">SIPOT Puskesmas Kunjang</h1>
-            <p class="text-xs text-slate-400">Sistem Informasi Pengelolaan & Pelayanan Obat Terpadu</p>
+            <p class="text-xs text-slate-400">Sistem Informasi Pengelolaan &amp; Pelayanan Obat Terpadu</p>
         </div>
 
         <!-- Flash Messages -->
@@ -42,7 +42,7 @@
             {% if messages %}
                 <div class="space-y-2">
                 {% for category, message in messages %}
-                    <div class="px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2 border {{ 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' if category == 'success' else 'bg-amber-500/10 text-amber-300 border-amber-500/20' if category == 'warning' else 'bg-rose-500/10 text-rose-300 border-rose-500/20' }}">
+                    <div class="px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2 border {{ 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' if category == 'success' else 'bg-amber-500/10 text-amber-300 border-amber-500/20' if category in ('warning', 'info') else 'bg-rose-500/10 text-rose-300 border-rose-500/20' }}">
                         <span>{{ message }}</span>
                     </div>
                 {% endfor %}
@@ -51,61 +51,32 @@
         {% endwith %}
 
         <!-- Card Login -->
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
 
-            <!-- Quick Account Selector Buttons -->
-            <div class="space-y-2">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilih Akses Pengguna:</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" @click="selectedAccount = 'admin'; $refs.usernameInput.value = 'admin'; $refs.passwordInput.value = 'admin123'" 
-                            :class="selectedAccount === 'admin' ? 'bg-emerald-500 text-slate-950 font-bold border-emerald-400' : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'"
-                            class="px-3 py-2.5 border rounded-xl text-xs transition-all text-center flex flex-col items-center gap-1">
-                        <span class="font-bold">👑 Admin / Apoteker</span>
-                        <span class="text-[10px] opacity-80">(Gudang Farmasi Utama)</span>
-                    </button>
-
-                    <button type="button" @click="selectedAccount = 'subunit'" 
-                            :class="selectedAccount === 'subunit' ? 'bg-emerald-500 text-slate-950 font-bold border-emerald-400' : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'"
-                            class="px-3 py-2.5 border rounded-xl text-xs transition-all text-center flex flex-col items-center gap-1">
-                        <span class="font-bold">🏥 Petugas Sub-Unit</span>
-                        <span class="text-[10px] opacity-80">(Poli / UGD / Lab / KIA)</span>
-                    </button>
-                </div>
+            <div class="space-y-1 border-b border-slate-800 pb-4">
+                <h2 class="text-sm font-bold text-slate-100">Masuk ke Akun Anda</h2>
+                <p class="text-[11px] text-slate-400">Gunakan username dan password yang diberikan oleh Admin Gudang Farmasi.</p>
             </div>
 
             <!-- Form Login -->
             <form action="{{ url_for('auth.login') }}" method="POST" class="space-y-4">
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">Username *</label>
-                    <input type="text" name="username" x-ref="usernameInput" value="admin" required placeholder="Masukkan username..." 
+                    <label for="username" class="block text-xs font-bold text-slate-300 mb-1.5">Username *</label>
+                    <input id="username" type="text" name="username" required autofocus autocomplete="username" placeholder="Masukkan username..." 
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500 transition-all">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">Password *</label>
-                    <input type="password" name="password" x-ref="passwordInput" value="admin123" required placeholder="Masukkan password..." 
-                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500 transition-all">
-                </div>
-
-                <!-- Subunit Quick Chooser dropdown when subunit mode is selected -->
-                <div x-show="selectedAccount === 'subunit'" x-cloak class="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
-                    <p class="text-[11px] text-slate-400 font-semibold">Pilihan Cepat Login Sub-Unit / Poli:</p>
-                    <select @change="
-                        const opt = $el.options[$el.selectedIndex];
-                        if (opt.value) {
-                            $refs.usernameInput.value = opt.getAttribute('data-user');
-                            $refs.passwordInput.value = '123456';
-                        }
-                    " class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-                        <option value="">-- Pilih Akun Poli / Unit --</option>
-                        <option value="poli_umum" data-user="poli.umum">Poli Umum (Pass: 123456)</option>
-                        <option value="kia_kb" data-user="kia.kb">KIA / KB (Pass: 123456)</option>
-                        <option value="poli_gigi" data-user="poli.gigi">Poli Gigi & Mulut (Pass: 123456)</option>
-                        <option value="ugd_rawat" data-user="ugd.rawat">UGD & Rawat Inap (Pass: 123456)</option>
-                        <option value="labkes" data-user="labkes">Laboratorium Kesehatan (Pass: 123456)</option>
-                        <option value="gizi" data-user="gizi">Pelayanan Gizi (Pass: 123456)</option>
-                    </select>
+                    <label for="password" class="block text-xs font-bold text-slate-300 mb-1.5">Password *</label>
+                    <div class="relative">
+                        <input id="password" :type="showPass ? 'text' : 'password'" name="password" required autocomplete="current-password" placeholder="Masukkan password..." 
+                               class="w-full pl-4 pr-16 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500 transition-all">
+                        <button type="button" @click="showPass = !showPass"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[10px] font-semibold text-slate-400 hover:text-emerald-400 transition-colors">
+                            <span x-text="showPass ? 'Tutup' : 'Lihat'"></span>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
@@ -114,12 +85,16 @@
 
             </form>
 
+            <p class="text-[11px] text-slate-400 text-center pt-2 border-t border-slate-800/80">
+                Lupa password atau butuh akun sub-unit? Hubungi Admin Gudang Farmasi Puskesmas Kunjang.
+            </p>
+
         </div>
 
         <!-- Footer Info -->
         <div class="text-center text-[11px] text-slate-500 space-y-1">
-            <p>&copy; 2026 Puskesmas Kunjang - Kab. Kediri</p>
-            <p class="text-[10px] text-slate-600">Dikembangkan untuk Sistem Informasi Farmasi & LPLPO Kemenkes RI</p>
+            <p>&copy; {{ current_year }} Puskesmas Kunjang - Kab. Kediri</p>
+            <p class="text-[10px] text-slate-600">Dikembangkan untuk Sistem Informasi Farmasi &amp; LPLPO Kemenkes RI</p>
         </div>
 
     </div>

@@ -37,10 +37,26 @@ def create_app(config_class=Config):
 
     @app.before_request
     def check_authentication():
-        from flask import request, redirect, url_for, session
-        allowed_endpoints = ['auth.login', 'static', 'webhook.handle_webhook']
-        if not session.get('user_id') and request.endpoint and request.endpoint not in allowed_endpoints:
+        from flask import request, redirect, url_for, session, jsonify, flash
+        public_endpoints = {'auth.login', 'static', 'webhook.handle_webhook'}
+        if not request.endpoint or request.endpoint in public_endpoints:
+            return
+
+        wants_json = request.is_json or request.headers.get('Accept', '').startswith('application/json')
+
+        if not session.get('user_id'):
+            if wants_json:
+                return jsonify({'status': 'error', 'message': 'Unauthorized'}), 401
             return redirect(url_for('auth.login'))
+
+        shared_auth_endpoints = {'auth.logout', 'auth.change_password', 'auth.switch_account'}
+        subunit_endpoints = {'auth.unit_dashboard', 'permintaan.list_saya', 'permintaan.buat_permintaan'}
+
+        if session.get('role') != 'Admin' and request.endpoint not in (shared_auth_endpoints | subunit_endpoints):
+            if wants_json:
+                return jsonify({'status': 'error', 'message': 'Akses khusus Admin Farmasi.'}), 403
+            flash('Anda tidak memiliki akses ke halaman tersebut.', 'warning')
+            return redirect(url_for('auth.unit_dashboard'))
 
     # Context Processors & Custom Template Filters
     @app.template_filter('currency')
@@ -59,19 +75,30 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def inject_url_for_other_page():
-        from flask import request, url_for
+        from datetime import date
+        from flask import request, url_for, session
         from app.models import User
+
         def url_for_other_page(page):
-            args = request.args.copy()
+            args = dict(request.view_args or {})
+            args.update(request.args.to_dict())
             args['page'] = page
             return url_for(request.endpoint, **args)
-        
-        try:
-            all_users = User.query.order_by(User.role.asc(), User.id.asc()).all()
-        except Exception:
-            all_users = []
 
-        return dict(url_for_other_page=url_for_other_page, all_users=all_users)
+        allow_quick_switch = bool(app.config.get('ALLOW_QUICK_SWITCH'))
+        all_users = []
+        if allow_quick_switch and (session.get('role') == 'Admin' or session.get('original_admin_id')):
+            try:
+                all_users = User.query.order_by(User.role.asc(), User.id.asc()).all()
+            except Exception:
+                all_users = []
+
+        return dict(
+            url_for_other_page=url_for_other_page,
+            all_users=all_users,
+            allow_quick_switch=allow_quick_switch,
+            current_year=date.today().year,
+        )
 
     with app.app_context():
         db.create_all()

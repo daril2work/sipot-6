@@ -2,10 +2,10 @@ from datetime import date
 from sqlalchemy import extract
 from app.models import (
     db, Obat, LPLPO, LPLPOItem, TransaksiMasuk, TransaksiMasukItem,
-    TransaksiKeluar, TransaksiKeluarItem
+    TransaksiKeluar, TransaksiKeluarItem, PenyesuaianStok
 )
 
-def generate_lplpo_periode(bulan, tahun, nama_puskesmas='Puskesmas Sehat Utama'):
+def generate_lplpo_periode(bulan, tahun, nama_puskesmas='Puskesmas Kunjang'):
     """
     Menghasilkan dokumen LPLPO otomatis untuk periode bulan & tahun tertentu.
     Jika LPLPO untuk periode tersebut sudah ada, akan diperbarui (recalculate).
@@ -37,14 +37,42 @@ def generate_lplpo_periode(bulan, tahun, nama_puskesmas='Puskesmas Sehat Utama')
             prev_sisa_map[item.obat_id] = item.sisa_stok
 
     semua_obat = Obat.query.order_by(Obat.nama_obat.asc()).all()
+    period_start = date(tahun, bulan, 1)
 
     for obat in semua_obat:
         # 1. Stok Awal
         if obat.id in prev_sisa_map:
             stok_awal = prev_sisa_map[obat.id]
         else:
-            # Jika tidak ada LPLPO bulan lalu, gunakan estimasi total stok saat ini minus transaksi bulan ini
-            stok_awal = max(0, obat.total_stok)
+            # Rekonstruksi stok awal periode dari stok saat ini dikurangi seluruh mutasi sejak awal periode
+            masuk_sejak_awal = db.session.query(db.func.sum(TransaksiMasukItem.jumlah)).join(
+                TransaksiMasuk, TransaksiMasukItem.transaksi_masuk_id == TransaksiMasuk.id
+            ).filter(
+                TransaksiMasukItem.obat_id == obat.id,
+                TransaksiMasuk.tanggal_terima >= period_start
+            ).scalar() or 0
+
+            keluar_sejak_awal = db.session.query(db.func.sum(TransaksiKeluarItem.jumlah)).join(
+                TransaksiKeluar, TransaksiKeluarItem.transaksi_keluar_id == TransaksiKeluar.id
+            ).filter(
+                TransaksiKeluarItem.obat_id == obat.id,
+                TransaksiKeluar.tanggal_keluar >= period_start
+            ).scalar() or 0
+
+            penyesuaian_tambah = db.session.query(db.func.sum(PenyesuaianStok.jumlah_penyesuaian)).filter(
+                PenyesuaianStok.obat_id == obat.id,
+                PenyesuaianStok.jenis_penyesuaian == 'Penambahan',
+                PenyesuaianStok.tanggal_penyesuaian >= period_start
+            ).scalar() or 0
+
+            penyesuaian_kurang = db.session.query(db.func.sum(PenyesuaianStok.jumlah_penyesuaian)).filter(
+                PenyesuaianStok.obat_id == obat.id,
+                PenyesuaianStok.jenis_penyesuaian == 'Pengurangan',
+                PenyesuaianStok.tanggal_penyesuaian >= period_start
+            ).scalar() or 0
+
+            net_penyesuaian = int(penyesuaian_tambah) - int(penyesuaian_kurang)
+            stok_awal = max(0, int(obat.total_stok) - int(masuk_sejak_awal) + int(keluar_sejak_awal) - net_penyesuaian)
 
         # 2. Penerimaan Bulan Ini
         penerimaan_item = db.session.query(db.func.sum(TransaksiMasukItem.jumlah)).join(

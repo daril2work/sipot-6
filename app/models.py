@@ -32,6 +32,18 @@ class User(BaseModel):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
+OBAT_KATEGORI_LIST = [
+    'Obat Oral',
+    'Obat Injeksi',
+    'Obat Luar',
+    'Sirup & Drops',
+    'BMHP',
+    'Alat Kesehatan',
+    'Vaksin',
+    'Psikotropika & Narkotika',
+]
+
+
 class Obat(BaseModel):
     __tablename__ = 'obat'
     
@@ -40,7 +52,7 @@ class Obat(BaseModel):
     nama_obat = db.Column(db.String(150), nullable=False)
     bentuk_sediaan = db.Column(db.String(50), default='Tablet')
     satuan = db.Column(db.String(30), default='Tablet')
-    kategori = db.Column(db.String(50), default='Generik')
+    kategori = db.Column(db.String(50), default='Obat Oral')
     harga_satuan = db.Column(db.Float, default=0.0)
     stok_minimum = db.Column(db.Integer, default=10)
     buffer_percent = db.Column(db.Float, default=0.20)

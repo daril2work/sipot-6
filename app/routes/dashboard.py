@@ -41,6 +41,7 @@ def index():
         recent_keluar=recent_keluar,
         latest_lplpo=latest_lplpo,
         lplpo_items=lplpo_items[:8],
+        total_lplpo_items=len(lplpo_items),
         total_lplpo_pemakaian=total_lplpo_pemakaian,
         total_lplpo_permintaan=total_lplpo_permintaan,
         total_lplpo_persediaan=total_lplpo_persediaan

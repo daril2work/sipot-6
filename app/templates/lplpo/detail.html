@@ -102,7 +102,11 @@
                         
                         <!-- Pemakaian (with Breakdown Modal trigger) -->
                         <td class="px-3 py-2.5 text-right border-r border-slate-800/60 whitespace-nowrap">
-                            <button @click="openBreakdown({{ item.obat.id }}, '{{ item.obat.nama_obat }}')" class="text-slate-200 hover:text-emerald-300 hover:underline font-bold focus:outline-none">
+                            <button type="button"
+                                    data-obat-id="{{ item.obat.id }}"
+                                    data-obat-nama="{{ item.obat.nama_obat }}"
+                                    @click="openBreakdown($el.dataset.obatId, $el.dataset.obatNama)"
+                                    class="text-slate-200 hover:text-emerald-300 hover:underline font-bold focus:outline-none">
                                 {{ item.pemakaian|number }} 🔍
                             </button>
                         </td>
@@ -146,15 +150,23 @@
             </div>
 
             <div class="space-y-2">
-                <template x-for="bd in breakdownData" :key="bd.nama_subunit">
-                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
-                        <span class="font-semibold text-slate-200" x-text="bd.nama_subunit"></span>
-                        <span class="font-mono font-bold text-emerald-400" x-text="bd.jumlah + ' satuan'"></span>
-                    </div>
-                </template>
+                <div x-show="loadingBreakdown" class="py-6 text-center text-slate-400 text-xs">
+                    Memuat rincian pemakaian...
+                </div>
 
-                <div x-show="breakdownData.length === 0" class="py-6 text-center text-slate-500 text-xs">
-                    Belum ada pengeluaran recorded ke sub-unit pada bulan ini.
+                <div x-show="!loadingBreakdown && breakdownError" x-text="breakdownError" class="py-6 text-center text-rose-400 text-xs"></div>
+
+                <div x-show="!loadingBreakdown && !breakdownError && breakdownData.length > 0" class="space-y-2">
+                    <template x-for="bd in breakdownData" :key="bd.nama_subunit">
+                        <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-200" x-text="bd.nama_subunit"></span>
+                            <span class="font-mono font-bold text-emerald-400" x-text="bd.jumlah + ' satuan'"></span>
+                        </div>
+                    </template>
+                </div>
+
+                <div x-show="!loadingBreakdown && !breakdownError && breakdownData.length === 0" class="py-6 text-center text-slate-500 text-xs">
+                    Belum ada pengeluaran tercatat ke sub-unit pada bulan ini.
                 </div>
             </div>
 
@@ -175,6 +187,8 @@
             showModal: false,
             activeObatNama: '',
             breakdownData: [],
+            loadingBreakdown: false,
+            breakdownError: '',
 
             filterRow(nama, kode) {
                 if (!this.search) return true;
@@ -185,16 +199,26 @@
             async openBreakdown(obatId, obatNama) {
                 this.activeObatNama = obatNama;
                 this.breakdownData = [];
+                this.breakdownError = '';
+                this.loadingBreakdown = true;
                 this.showModal = true;
 
                 try {
                     const res = await fetch('{{ url_for("lplpo.detail_lplpo", id=lplpo.id) }}/item-breakdown/' + obatId);
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
                     const data = await res.json();
                     if (data.status === 'success') {
-                        this.breakdownData = data.breakdown;
+                        this.breakdownData = Array.isArray(data.breakdown) ? data.breakdown : [];
+                    } else {
+                        this.breakdownError = 'Gagal memuat rincian pemakaian.';
                     }
                 } catch (e) {
                     console.error('Failed to fetch breakdown:', e);
+                    this.breakdownError = 'Gagal memuat rincian pemakaian.';
+                } finally {
+                    this.loadingBreakdown = false;
                 }
             },
 

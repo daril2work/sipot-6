@@ -27,13 +27,13 @@
         <div>
             <!-- Header Brand -->
             <div class="h-16 flex items-center justify-between px-4 border-b border-slate-800 bg-slate-900/50">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-9 h-9 min-w-[2.25rem] rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/20">
+                <div class="flex items-center gap-3 min-w-0 overflow-hidden">
+                    <div class="w-9 h-9 min-w-[2.25rem] rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/20 flex-shrink-0">
                         💊
                     </div>
-                    <div x-show="!sidebarCollapsed" class="transition-all duration-200">
-                        <h1 class="font-bold text-slate-100 text-sm tracking-wide whitespace-nowrap">FARMASI PUSKESMAS</h1>
-                        <p class="text-[11px] text-emerald-400 font-medium whitespace-nowrap">Sistem LPLPO v1.0</p>
+                    <div x-show="!sidebarCollapsed" class="min-w-0 transition-all duration-200">
+                        <h1 class="font-bold text-slate-100 text-xs tracking-wide truncate">FARMASI PUSKESMAS</h1>
+                        <p class="text-[11px] text-emerald-400 font-medium truncate">SIPOT LPLPO v1.0</p>
                     </div>
                 </div>
 
@@ -117,6 +117,25 @@
                     <svg class="w-5 h-5 min-w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span x-show="!sidebarCollapsed" class="truncate">Modul LPLPO Bulanan</span>
                 </a>
+
+                <!-- Section 4 -->
+                <div x-show="!sidebarCollapsed" class="pt-3 pb-1 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pengaturan &amp; Sistem</div>
+                <div x-show="sidebarCollapsed" class="pt-2 border-t border-slate-800/80 my-1"></div>
+
+                <a href="{{ url_for('auth.manage_users') }}" :title="sidebarCollapsed ? 'Manajemen User' : ''" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors {{ 'bg-emerald-500/10 text-emerald-400 font-semibold' if request.endpoint in ('auth.manage_users', 'auth.tambah_user', 'auth.edit_user') else 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
+                    <svg class="w-5 h-5 min-w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span x-show="!sidebarCollapsed" class="truncate">Manajemen User</span>
+                </a>
+
+                <a href="{{ url_for('obat.import_saldo_awal') }}" :title="sidebarCollapsed ? 'Impor Saldo Awal' : ''" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors {{ 'bg-emerald-500/10 text-emerald-400 font-semibold' if request.endpoint == 'obat.import_saldo_awal' else 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
+                    <svg class="w-5 h-5 min-w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span x-show="!sidebarCollapsed" class="truncate">Impor Saldo Awal</span>
+                </a>
+
+                <a href="{{ url_for('auth.persiapan_tahun_baru') }}" :title="sidebarCollapsed ? 'Persiapan Tahun Baru' : ''" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors {{ 'bg-emerald-500/10 text-emerald-400 font-semibold' if request.endpoint == 'auth.persiapan_tahun_baru' else 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' }}">
+                    <svg class="w-5 h-5 min-w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span x-show="!sidebarCollapsed" class="truncate">Persiapan Tahun Baru</span>
+                </a>
                 
                 {% else %}
 
@@ -139,7 +158,7 @@
 
         <!-- Sidebar Footer -->
         <div class="p-3 border-t border-slate-800 text-[11px] text-slate-500 overflow-hidden">
-            <span x-show="!sidebarCollapsed" class="truncate block">Puskesmas Kunjang &copy; 2026</span>
+            <span x-show="!sidebarCollapsed" class="truncate block">Puskesmas Kunjang &copy; {{ current_year }}</span>
             <span x-show="sidebarCollapsed" class="text-center block font-bold text-emerald-400">PKM</span>
         </div>
     </aside>
@@ -168,8 +187,8 @@
             <div class="flex items-center gap-3 flex-shrink-0">
                 {% if session.get('user_id') %}
                 
-                <!-- Quick Account Switcher (Dev Mode 1-Click Toggle) -->
-                {% if all_users %}
+                <!-- Quick Account Switcher (Only when explicitly enabled via ALLOW_QUICK_SWITCH=1) -->
+                {% if allow_quick_switch and all_users %}
                 <div class="hidden md:flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 border border-slate-800 rounded-xl shadow-inner">
                     <span class="text-[11px] text-amber-400 font-bold flex items-center gap-1">⚡ Alih Peran:</span>
                     <select onchange="if (this.value) window.location.href = '/auth/switch-account/' + this.value;" class="bg-slate-950 text-slate-200 text-xs font-semibold focus:outline-none cursor-pointer border-none py-0.5">
@@ -187,6 +206,11 @@
                         {{ '👑 Admin Farmasi' if session.get('role') == 'Admin' else '🏥 ' + session.get('subunit_nama') }}
                     </span>
                 </div>
+
+                <a href="{{ url_for('auth.change_password') }}" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1" title="Ganti Password">
+                    <span>🔑</span>
+                    <span class="hidden sm:inline">Password</span>
+                </a>
 
                 <a href="{{ url_for('auth.logout') }}" class="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold rounded-xl text-xs transition-all flex items-center gap-1.5" title="Keluar Akun">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>

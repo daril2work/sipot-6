@@ -4,50 +4,50 @@
 {% block header_title %}POS Pelayanan Obat & Distribusi Cepat (FEFO Otomatis){% endblock %}
 
 {% block content %}
-<div class="h-[calc(100vh-7rem)] flex flex-col lg:flex-row gap-6" x-data="posApp()">
+<div class="min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] flex flex-col lg:flex-row gap-5" x-data="posApp()">
 
     <!-- Left Column: Search & Medicine Selection Catalog -->
-    <div class="flex-1 flex flex-col min-w-0 bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-xl overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 min-h-[380px] lg:min-h-0 bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-xl overflow-hidden">
         
         <!-- Controls Bar -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
-            <div class="relative flex-1 max-w-md">
+        <div class="flex flex-col gap-3 pb-4 mb-4 border-b border-slate-800">
+            <div class="relative w-full max-w-md">
                 <input type="text" x-model="search" placeholder="Cari nama, kode obat, atau sediaan..." class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-medium">
                 <svg class="w-5 h-5 text-slate-500 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             
-            <div class="flex items-center gap-2">
-                <button @click="kategoriFilter = ''" :class="kategoriFilter === '' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 rounded-lg text-xs transition-colors">Semua</button>
-                <button @click="kategoriFilter = 'Generik'" :class="kategoriFilter === 'Generik' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 rounded-lg text-xs transition-colors">Generik</button>
-                <button @click="kategoriFilter = 'Antibiotik'" :class="kategoriFilter === 'Antibiotik' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 rounded-lg text-xs transition-colors">Antibiotik</button>
-                <button @click="kategoriFilter = 'BMHP'" :class="kategoriFilter === 'BMHP' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 rounded-lg text-xs transition-colors">BMHP</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button @click="kategoriFilter = ''" :class="kategoriFilter === '' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap">Semua</button>
+                {% for kat in kategori_list %}
+                <button data-kat="{{ kat }}" @click="kategoriFilter = $el.dataset.kat" :class="kategoriFilter === $el.dataset.kat ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap">{{ kat }}</button>
+                {% endfor %}
             </div>
         </div>
 
         <!-- Medicine Cards Catalog -->
-        <div class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 align-content-start">
+        <div class="flex-1 overflow-y-auto overflow-x-hidden pr-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 content-start">
             <template x-for="item in filteredObat" :key="item.id">
-                <div class="p-3.5 bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl transition-all flex flex-col justify-between group">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="p-3.5 min-w-0 bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl transition-all flex flex-col justify-between group">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                             <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-emerald-400 border border-slate-700" x-text="item.kode_obat"></span>
-                            <span class="text-[10px] text-amber-400 font-mono" x-text="'ED: ' + item.ed_terdekat"></span>
+                            <span class="text-[10px] text-amber-400 font-mono whitespace-nowrap" x-text="'ED: ' + item.ed_terdekat"></span>
                         </div>
-                        <h4 class="font-bold text-slate-100 text-xs leading-snug group-hover:text-emerald-300 transition-colors line-clamp-2" x-text="item.nama_obat"></h4>
-                        <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-2">
-                            <span x-text="item.bentuk_sediaan"></span> &bull; 
-                            <span class="font-semibold text-slate-300" x-text="item.satuan"></span> &bull; 
-                            <span class="font-bold text-emerald-400" x-text="'Rp ' + item.harga_satuan.toLocaleString('id-ID')"></span>
+                        <h4 class="font-bold text-slate-100 text-xs leading-snug group-hover:text-emerald-300 transition-colors line-clamp-2 break-words" x-text="item.nama_obat"></h4>
+                        <div class="text-[11px] text-slate-400 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span x-text="item.bentuk_sediaan"></span> &bull;
+                            <span class="font-semibold text-slate-300" x-text="item.satuan"></span> &bull;
+                            <span class="font-bold text-emerald-400 whitespace-nowrap" x-text="'Rp ' + item.harga_satuan.toLocaleString('id-ID')"></span>
                         </div>
                     </div>
 
-                    <div class="mt-3 pt-2.5 border-t border-slate-800/60 flex items-center justify-between">
-                        <div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-800/60 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
                             <div class="text-[10px] text-slate-500 uppercase font-semibold">Tersedia</div>
-                            <div class="text-xs font-mono font-bold text-emerald-400" x-text="item.total_stok + ' ' + item.satuan"></div>
+                            <div class="text-xs font-mono font-bold text-emerald-400 truncate" x-text="item.total_stok + ' ' + item.satuan"></div>
                         </div>
 
-                        <button @click="addToCart(item)" :disabled="item.total_stok <= 0" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:hover:bg-emerald-500 text-slate-950 text-xs font-bold rounded-lg transition-all flex items-center gap-1 shadow-md shadow-emerald-500/10">
+                        <button @click="addToCart(item)" :disabled="item.total_stok <= 0" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:hover:bg-emerald-500 text-slate-950 text-xs font-bold rounded-lg transition-all flex items-center gap-1 shadow-md shadow-emerald-500/10 flex-shrink-0 whitespace-nowrap">
                             + Tambah
                         </button>
                     </div>

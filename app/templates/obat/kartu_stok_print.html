@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kartu Stok - {{ obat.nama_obat }} ({{ periode_label }})</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #111827; margin: 24px; font-size: 12px; }
+        .header { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 16px; }
+        .header h1 { margin: 0; font-size: 16px; text-transform: uppercase; }
+        .header p { margin: 4px 0 0; font-size: 11px; color: #374151; }
+        .meta { width: 100%; margin-bottom: 12px; border-collapse: collapse; }
+        .meta td { padding: 3px 6px; font-size: 11px; }
+        table.stock { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        table.stock th, table.stock td { border: 1px solid #374151; padding: 6px 8px; font-size: 11px; }
+        table.stock th { background: #e5e7eb; text-align: center; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .sign { margin-top: 32px; width: 100%; }
+        .sign td { width: 50%; text-align: center; vertical-align: top; font-size: 11px; }
+        .no-print { margin-bottom: 14px; }
+        @media print { .no-print { display: none; } body { margin: 12px; } }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button onclick="window.print()" style="padding: 8px 14px; cursor: pointer;">Cetak Halaman Ini</button>
+    </div>
+
+    <div class="header">
+        <h1>Kartu Stok Obat — UPTD Puskesmas Kunjang</h1>
+        <p>Kabupaten Kediri &bull; Periode: {{ periode_label }}</p>
+    </div>
+
+    <table class="meta">
+        <tr>
+            <td><strong>Kode Obat:</strong> {{ obat.kode_obat }}</td>
+            <td><strong>Sediaan / Satuan:</strong> {{ obat.bentuk_sediaan }} / {{ obat.satuan }}</td>
+        </tr>
+        <tr>
+            <td><strong>Nama Obat:</strong> {{ obat.nama_obat }}</td>
+            <td><strong>Kategori:</strong> {{ obat.kategori }}</td>
+        </tr>
+        <tr>
+            <td><strong>Stok Minimum:</strong> {{ obat.stok_minimum|number }} {{ obat.satuan }}</td>
+            <td><strong>Tanggal Cetak:</strong> {{ today.strftime('%d-%m-%Y') }}</td>
+        </tr>
+    </table>
+
+    <table class="stock">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>No Dokumen</th>
+                <th>No Batch</th>
+                <th>Uraian / Tujuan</th>
+                <th>Masuk</th>
+                <th>Keluar</th>
+                <th>Sisa Saldo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="7"><strong>Saldo Awal</strong></td>
+                <td class="text-right"><strong>{{ kartu_stok.saldo_awal|number }}</strong></td>
+            </tr>
+            {% for r in kartu_stok.rows %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td class="text-center">{{ r.tanggal.strftime('%d-%m-%Y') }}</td>
+                <td>{{ r.no_dokumen }}</td>
+                <td>{{ r.no_batch }}</td>
+                <td>{{ r.uraian }}{% if r.keterangan %} ({{ r.keterangan }}){% endif %}</td>
+                <td class="text-right">{{ r.masuk|number if r.masuk else '-' }}</td>
+                <td class="text-right">{{ r.keluar|number if r.keluar else '-' }}</td>
+                <td class="text-right"><strong>{{ r.saldo|number }}</strong></td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="5" class="text-right"><strong>Total / Saldo Akhir</strong></td>
+                <td class="text-right"><strong>{{ kartu_stok.total_masuk|number }}</strong></td>
+                <td class="text-right"><strong>{{ kartu_stok.total_keluar|number }}</strong></td>
+                <td class="text-right"><strong>{{ kartu_stok.saldo_akhir|number }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="sign">
+        <tr>
+            <td>
+                Mengetahui,<br>Kepala Puskesmas Kunjang<br><br><br><br>
+                <strong>dr. Durotun Nafisa, M.H</strong><br>
+                NIP. 19750423 200212 2 005
+            </td>
+            <td>
+                Kunjang, {{ today.strftime('%d-%m-%Y') }}<br>Pengelola Obat / Apoteker<br><br><br><br>
+                <strong>Daril Rahmatullah, S.Farm.Apt</strong><br>
+                NIP. 19810704 200901 1 004
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

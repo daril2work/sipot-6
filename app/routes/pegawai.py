@@ -57,8 +57,14 @@ def edit_pegawai(id):
     pegawai.nip = request.form.get('nip', '').strip()
     pegawai.nama_pegawai = request.form.get('nama_pegawai', '').strip()
     pegawai.jabatan = request.form.get('jabatan', '').strip()
-    pegawai.unit_tugas = request.form.get('unit_tugas', '').strip()
-    pegawai.no_hp = request.form.get('no_hp', '').strip()
+    pegawai.unit_tugas = request.form.get('unit_tugas', pegawai.unit_tugas or '').strip()
+    pegawai.no_hp = request.form.get('no_hp', pegawai.no_hp or '').strip()
+    if 'golongan' in request.form:
+        pegawai.golongan = request.form.get('golongan', '').strip()
+    if 'jenis_asn' in request.form:
+        pegawai.jenis_asn = request.form.get('jenis_asn', '').strip()
+    if 'tmt_gol' in request.form:
+        pegawai.tmt_gol = request.form.get('tmt_gol', '').strip()
 
     db.session.commit()
     flash(f'Data pegawai "{pegawai.nama_pegawai}" berhasil diperbarui.', 'success')
@@ -75,6 +81,10 @@ def hapus_pegawai(id):
 
 @pegawai_bp.route('/hapus-semua', methods=['POST'])
 def hapus_semua_pegawai():
+    confirm_phrase = request.form.get('confirm_phrase', '').strip()
+    if confirm_phrase != 'HAPUS SEMUA PEGAWAI':
+        flash('Penghapusan massal dibatalkan. Frasa konfirmasi "HAPUS SEMUA PEGAWAI" tidak sesuai.', 'danger')
+        return redirect(url_for('pegawai.list_pegawai'))
     count = Pegawai.query.delete()
     db.session.commit()
     flash(f'Seluruh data master pegawai ({count} pegawai) berhasil dihapus.', 'success')

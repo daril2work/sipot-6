@@ -14,13 +14,6 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-            {% if pegawai_list %}
-            <form action="{{ url_for('pegawai.hapus_semua_pegawai') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus SELURUH data pegawai?')">
-                <button type="submit" class="px-3.5 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-semibold rounded-xl transition-all text-xs border border-rose-500/30">
-                    🗑️ Kosongkan Semua
-                </button>
-            </form>
-            {% endif %}
             <button @click="showImportModal = true" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl transition-all text-xs border border-slate-700">
                 📥 Impor Masal (CSV/JSON)
             </button>
@@ -41,7 +34,7 @@
             <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl">Cari</button>
         </form>
         <div class="text-xs text-slate-400 font-mono">
-            Total: {{ pegawai_list|length }} Pegawai
+            Total: {{ pagination.total|number }} Pegawai
         </div>
     </div>
 
@@ -80,7 +73,18 @@
                             <td class="px-3 py-3 text-center font-mono text-slate-400 whitespace-nowrap">{{ p.tmt_gol or '-' }}</td>
                             <td class="px-4 py-3 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-2">
-                                    <button @click="editData = { id: {{ p.id }}, nip: '{{ p.nip }}', nama_pegawai: '{{ p.nama_pegawai }}', jabatan: '{{ p.jabatan }}', golongan: '{{ p.golongan }}', jenis_asn: '{{ p.jenis_asn }}', tmt_gol: '{{ p.tmt_gol }}' }; showEditModal = true" class="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-lg" title="Edit Pegawai">
+                                    <button type="button"
+                                        data-id="{{ p.id }}"
+                                        data-nip="{{ p.nip }}"
+                                        data-nama="{{ p.nama_pegawai }}"
+                                        data-jabatan="{{ p.jabatan or '' }}"
+                                        data-unit-tugas="{{ p.unit_tugas or '' }}"
+                                        data-no-hp="{{ p.no_hp or '' }}"
+                                        data-golongan="{{ p.golongan or '' }}"
+                                        data-jenis-asn="{{ p.jenis_asn or '' }}"
+                                        data-tmt-gol="{{ p.tmt_gol or '' }}"
+                                        @click="editData = { id: $el.dataset.id, nip: $el.dataset.nip, nama_pegawai: $el.dataset.nama, jabatan: $el.dataset.jabatan, unit_tugas: $el.dataset.unitTugas, no_hp: $el.dataset.noHp, golongan: $el.dataset.golongan, jenis_asn: $el.dataset.jenisAsn, tmt_gol: $el.dataset.tmtGol }; showEditModal = true"
+                                        class="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-lg" title="Edit Pegawai">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </button>
                                     <form action="{{ url_for('pegawai.hapus_pegawai', id=p.id) }}" method="POST" onsubmit="return confirm('Hapus pegawai ini?')">
@@ -94,7 +98,7 @@
                         {% endfor %}
                     {% else %}
                         <tr>
-                            <td colspan="6" class="text-center py-8 text-slate-500 text-xs">
+                            <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
                                 Belum ada data pegawai terdaftar. Klik "Tambah Pegawai Baru".
                             </td>
                         </tr>

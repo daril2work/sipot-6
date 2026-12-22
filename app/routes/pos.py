@@ -28,7 +28,8 @@ def pos_index():
             'ed_terdekat': batch_ed.expired_date.strftime('%d-%m-%Y') if batch_ed else '-'
         })
 
-    return render_template('pos.html', subunits=subunits, obats_json=obats_data)
+    kategori_list = sorted({o.kategori for o in obats if o.kategori})
+    return render_template('pos.html', subunits=subunits, obats_json=obats_data, kategori_list=kategori_list)
 
 @pos_bp.route('/checkout', methods=['POST'])
 def pos_checkout():
